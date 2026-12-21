@@ -34,6 +34,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 label{display:block;font-weight:500;font-size:13px;color:var(--mut)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer;box-shadow:var(--shadow)}
 .btn:hover{background:var(--soft)}
+a.btn{text-decoration:none}
 .btn svg{width:17px;height:17px;flex:none}
 .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.primary:hover{background:var(--navy2)}
@@ -128,13 +129,20 @@ td.z{color:var(--zero)}
 .dc summary .when{color:var(--mut);font-size:12.5px;text-align:right}
 @media(max-width:640px){.dc summary{grid-template-columns:minmax(0,1fr) auto}.dc summary .where{grid-column:1}.dc summary .when{grid-row:1;grid-column:2}}
 .tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
-.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.dup{background:var(--bad-soft);color:var(--bad)}
+.dc summary .who span.tag{display:inline-block}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.id{background:var(--track);color:var(--data)}.tag.dup{background:var(--bad-soft);color:var(--bad)}
 .st{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px}
 .st.g{background:var(--ok-soft);color:var(--ok)}.st.y{background:var(--gold-soft);color:#8a5d00}.st.r{background:var(--bad-soft);color:var(--bad)}
 .dc dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin:6px 0 0;padding:14px 0;border-top:1px solid var(--border);font-size:13.5px}
 .dc dl div{display:grid;gap:1px}.dc dt{color:var(--mut);font-size:12px}.dc dd{margin:0;overflow-wrap:anywhere;font-weight:500}
 .acts2{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px}
 .act{font-weight:600;font-size:13px;background:var(--surface);border:1px solid var(--field);color:var(--ink);border-radius:8px;min-height:38px;padding:0 13px;cursor:pointer}
+.act.voir{border-color:var(--data);color:var(--data)}
+.pv{max-width:min(900px,calc(100% - 24px))}
+.pv .dlg{display:grid;gap:12px}
+.pv .view{background:var(--soft);border:1px solid var(--border);border-radius:10px;min-height:200px;display:grid;place-items:center;overflow:auto;max-height:70vh}
+.pv .view img{max-width:100%;height:auto;display:block}
+.pv .view object{width:100%;height:68vh;border:0}
 .act.del{border-color:var(--bad);color:var(--bad)}
 .more{margin-top:12px}
 /* codes d'accès */
@@ -226,6 +234,7 @@ footer{color:var(--mut);text-align:center;padding:18px 16px calc(18px + env(safe
 <div class="acts">
 <button class="btn" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 21h14"/></svg>Exporter Excel</button>
 <button class="btn primary" id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6m-3-3 3 3 3-3"/></svg>Exporter le rapport PDF</button>
+<button class="btn" id="cartesBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 14h4M6 16h5"/></svg>Télécharger les cartes (PDF)<span id="cartesInfo" style="font-weight:500;color:var(--mut)"></span></button>
 <button class="btn" id="print" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Imprimer le rapport</button>
 </div>
 </div>
@@ -277,6 +286,13 @@ footer{color:var(--mut);text-align:center;padding:18px 16px calc(18px + env(safe
 <div id="report"></div>
 </div></main>
 
+<dialog id="pieceDlg" class="pv">
+<div class="dlg">
+<div><h2 id="pvTitle">Pièce d'identité</h2><p id="pvInfo" style="margin:4px 0 0"></p></div>
+<div class="view" id="pvView"><p class="empty">Chargement…</p></div>
+<div class="foot"><a class="btn" id="pvDl" download>Télécharger</a><a class="btn" id="pvOpen" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a><button class="btn primary" type="button" id="pvClose">Fermer</button></div>
+</div>
+</dialog>
 <dialog id="codes">
 <form class="dlg" id="codesForm" method="dialog">
 <h2>Codes d'accès</h2>
@@ -315,7 +331,7 @@ const BASE = "PAISEDRDC";
 const SLOTS = ["coordination", "code2", "code3", "code4"];
 const db = getDatabase(initializeApp(firebaseConfig));
 const $ = id => document.getElementById(id);
-const FIELDS = [["nom","Nom"],["postnom","Postnom"],["prenom","Prénom"],["sexe","Sexe"],["naissance","Année de naissance"],["tel","Téléphone"],["whatsapp","WhatsApp"],["email","E-mail"],["province","Province d'origine"],["ville","Ville d'origine"],["institutionOrigine","Institution d'origine"],["arrivee","Arrivée à Kinshasa"],["institution","Institution d'accueil"],["filiere","Faculté / filière"],["promotion","Promotion"],["matricule","Matricule"],["statut","Statut d'intégration"],["commune","Commune"],["logement","Logement"],["besoins","Besoins"],["precisions","Précisions"],["contactNom","Personne à contacter"],["contactTel","Téléphone du contact"],["contactLien","Lien"]];
+const FIELDS = [["nom","Nom"],["postnom","Postnom"],["prenom","Prénom"],["sexe","Sexe"],["naissance","Année de naissance"],["tel","Téléphone"],["whatsapp","WhatsApp"],["email","E-mail"],["pieceType","Pièce d'identité"],["pieceFormat","Format de la pièce"],["province","Province d'origine"],["ville","Ville d'origine"],["institutionOrigine","Institution d'origine"],["arrivee","Arrivée à Kinshasa"],["institution","Institution d'accueil"],["filiere","Faculté / filière"],["promotion","Promotion"],["matricule","Matricule"],["statut","Statut d'intégration"],["commune","Commune"],["logement","Logement"],["besoins","Besoins"],["precisions","Précisions"],["contactNom","Personne à contacter"],["contactTel","Téléphone du contact"],["contactLien","Lien"]];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say = (t, cl) => { const s = $("status"); s.textContent = t; s.className = "note" + (cl ? " " + cl : ""); s.hidden = !t; };
 const fmt = n => typeof n === "number" ? new Date(n).toLocaleString("fr-FR", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
@@ -368,6 +384,9 @@ function render() {
   const frais = L.filter(r => besoinsOf(r).includes("Frais académiques")).length;
   const dups = L.filter(r => dupIds.has(r.id)).length, verif = L.filter(r => r.verifie).length;
   const autres = n - by("Nord-Kivu") - by("Sud-Kivu") - by("Ituri");
+  const nCartes = L.filter(r => r.pieceType).length;
+  const nPages = Math.ceil(nCartes / 8);
+  $("cartesInfo").textContent = " · " + nCartes + " carte" + (nCartes > 1 ? "s" : "") + ", " + nPages + " page" + (nPages > 1 ? "s" : "");
   $("sub").textContent = "Situation au " + new Date().toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }) + (n !== rows.length ? ` · ${n} fiches sur ${rows.length} (filtres actifs)` : ` · ${rows.length} fiches`);
   $("kpis").innerHTML = [
     kpi("hero", n, "Étudiants identifiés", n !== rows.length ? `sur ${rows.length} au total` : "toutes provinces", 100),
@@ -410,7 +429,7 @@ function render() {
   $("lCount").textContent = "(" + n + ")";
   $("list").innerHTML = n ? L.slice(0, shown).map(r => {
     const nm = [r.nom, r.postnom, r.prenom].filter(Boolean).join(" ") || "Sans nom";
-    return `<details class="dc"><summary><span class="who"><b>${esc(nm)}</b>${r.verifie ? '<span class="tag ok">Vérifié</span>' : ""}${dupIds.has(r.id) ? '<span class="tag dup">Doublon possible</span>' : ""}<span>${esc([r.tel, r.ville && r.ville + " (" + (r.province || "") + ")"].filter(Boolean).join(" · "))}</span></span><span class="where">${esc(r.institution || "")}${r.statut ? ` <span class="st ${stCls(r.statut)}">${esc(r.statut)}</span>` : ""}</span><span class="when">${esc(fmt(r.date))}</span></summary><dl>${FIELDS.map(([k, l]) => r[k] ? `<div><dt>${esc(l)}</dt><dd>${esc(r[k])}</dd></div>` : "").join("")}</dl><div class="acts2"><button class="act ver" data-id="${esc(r.id)}" data-v="${r.verifie ? 1 : 0}">${r.verifie ? "Retirer la vérification" : "Marquer comme vérifiée"}</button><button class="act del" data-id="${esc(r.id)}">Supprimer la fiche</button></div></details>`;
+    return `<details class="dc"><summary><span class="who"><b>${esc(nm)}</b>${r.verifie ? '<span class="tag ok">Vérifié</span>' : ""}${dupIds.has(r.id) ? '<span class="tag dup">Doublon possible</span>' : ""}${r.pieceType ? '<span class="tag id">Pièce jointe</span>' : ""}<span>${esc([r.tel, r.ville && r.ville + " (" + (r.province || "") + ")"].filter(Boolean).join(" · "))}</span></span><span class="where">${esc(r.institution || "")}${r.statut ? ` <span class="st ${stCls(r.statut)}">${esc(r.statut)}</span>` : ""}</span><span class="when">${esc(fmt(r.date))}</span></summary><dl>${FIELDS.map(([k, l]) => r[k] ? `<div><dt>${esc(l)}</dt><dd>${esc(r[k])}</dd></div>` : "").join("")}</dl><div class="acts2">${r.pieceType ? `<button class="act voir" data-id="${esc(r.id)}" data-nom="${esc(nm)}">Voir la pièce d'identité</button>` : ""}<button class="act ver" data-id="${esc(r.id)}" data-v="${r.verifie ? 1 : 0}">${r.verifie ? "Retirer la vérification" : "Marquer comme vérifiée"}</button><button class="act del" data-id="${esc(r.id)}">Supprimer la fiche</button></div></details>`;
   }).join("") : '<p class="note">Aucune fiche pour ces filtres.</p>';
   $("more").hidden = n <= shown;
 }
@@ -446,6 +465,26 @@ $("login").addEventListener("submit", async e => {
 });
 $("out").addEventListener("click", () => { try { localStorage.removeItem("paised_ok"); } catch (_) {} $("code").value = ""; ouvrir(false); });
 
+// --- Pièce d'identité : chargée depuis PAISEDRDC/pieces à l'ouverture ---
+let pvUrl = null;
+async function ouvrirPiece(id, nom) {
+  $("pvTitle").textContent = "Pièce d'identité · " + nom; $("pvInfo").textContent = ""; $("pvView").innerHTML = '<p class="empty">Chargement de la pièce…</p>';
+  $("pvDl").hidden = $("pvOpen").hidden = true; $("pieceDlg").showModal();
+  try {
+    const p = (await get(ref(db, BASE + "/pieces/" + id))).val();
+    if (!p || !p.data) { $("pvView").innerHTML = '<p class="empty">Aucune pièce trouvée pour cette fiche.</p>'; return; }
+    if (pvUrl) URL.revokeObjectURL(pvUrl);
+    pvUrl = URL.createObjectURL(await (await fetch(p.data)).blob());
+    const kb = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
+    $("pvInfo").textContent = [p.type, p.format, p.taille ? kb(p.taille) : "", p.date ? "reçue le " + fmt(p.date) : ""].filter(Boolean).join(" · ");
+    $("pvView").innerHTML = p.mime === "application/pdf" ? `<object data="${pvUrl}" type="application/pdf"><p class="empty" style="padding:20px">Aperçu PDF indisponible sur cet appareil : utilisez « Ouvrir » ou « Télécharger ».</p></object>` : `<img src="${pvUrl}" alt="${esc(p.type || "Pièce d'identité")} de ${esc(nom)}">`;
+    const base = (p.type || "piece").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    $("pvDl").href = $("pvOpen").href = pvUrl; $("pvDl").download = base + "-" + nom.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + (p.mime === "application/pdf" ? ".pdf" : ".jpg");
+    $("pvDl").hidden = $("pvOpen").hidden = false;
+  } catch (e) { console.error(e); $("pvView").innerHTML = '<p class="empty">Impossible de charger la pièce. Vérifiez la connexion internet.</p>'; }
+}
+$("pvClose").addEventListener("click", () => $("pieceDlg").close());
+
 // --- Codes d'accès : code principal + 3 codes supplémentaires ---
 const msg = (t, ok) => { const m = $("codesMsg"); m.textContent = t; m.style.color = ok ? "var(--ok)" : "var(--bad)"; m.hidden = !t; };
 $("codesBtn").addEventListener("click", async () => {
@@ -478,6 +517,75 @@ $("more").addEventListener("click", () => { shown += 40; render(); });
 $("print").addEventListener("click", () => { buildReport(); setTimeout(() => window.print(), 80); });
 window.addEventListener("beforeprint", buildReport);
 $("pdf").addEventListener("click", exportPDF);
+// --- Téléchargement de toutes les cartes en PDF : 8 cartes par page A4 ---
+async function exportCartes() {
+  const btn = $("cartesBtn"), old = btn.innerHTML;
+  const L = filtered().filter(r => r.pieceType).sort((a, b) => (a.nom || "").localeCompare(b.nom || "", "fr") || (a.prenom || "").localeCompare(b.prenom || "", "fr"));
+  if (!L.length) { say("Aucune carte enregistrée pour ces fiches.", "err"); return; }
+  btn.disabled = true; btn.textContent = "Chargement des cartes…";
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    const all = (await get(ref(db, BASE + "/pieces"))).val() || {};
+    const items = L.map(r => ({ r, p: all[r.id] })).filter(x => x.p && x.p.data);
+    if (!items.length) { say("Aucune carte trouvée dans la base.", "err"); btn.disabled = false; btn.innerHTML = old; return; }
+    // PDF importés : la première page est convertie en image
+    if (items.some(x => x.p.mime === "application/pdf")) {
+      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+    const toImg = async p => {
+      if (p.mime === "application/pdf") {
+        const bin = atob(p.data.split(",")[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const pdf = await window.pdfjsLib.getDocument({ data: u8 }).promise, pg = await pdf.getPage(1), vp = pg.getViewport({ scale: 1.6 });
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: x, viewport: vp }).promise;
+        return { src: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
+      }
+      const im = new Image(); im.src = p.data; await im.decode();
+      return { src: p.data, w: im.naturalWidth, h: im.naturalHeight };
+    };
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const W = 210, H = 297, M = 10, GAP = 5, COLS = 2, ROWS = 4, PER = COLS * ROWS, TOP = 22, BOT = 14;
+    const cw = (W - 2 * M - GAP) / COLS, ch = (H - TOP - BOT - (ROWS - 1) * GAP) / ROWS, capH = 11, NAVY = [18, 42, 83], MUT = [91, 102, 120];
+    const pages = Math.ceil(items.length / PER), now = new Date();
+    for (let i = 0; i < items.length; i++) {
+      if (i % PER === 0) {
+        if (i) doc.addPage();
+        const pn = i / PER + 1;
+        doc.setFillColor(...NAVY); doc.rect(0, 0, W, 14, "F"); doc.setFillColor(217, 165, 33); doc.rect(0, 14, W, 0.8, "F");
+        doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("PAISED-EST RDC", M, 9);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(T("Pièces d'identité des étudiants déplacés · " + dateLong(now)), W - M, 9, { align: "right" });
+        doc.setTextColor(...MUT); doc.setFontSize(7.5);
+        doc.text(T("Document confidentiel - " + items.length + " cartes"), M, H - 6);
+        doc.text("Page " + pn + " / " + pages, W - M, H - 6, { align: "right" });
+      }
+      btn.textContent = "Mise en page " + (i + 1) + " / " + items.length + "…";
+      const k = i % PER, col = k % COLS, row = Math.floor(k / COLS);
+      const x0 = M + col * (cw + GAP), y0 = TOP + row * (ch + GAP), { r, p } = items[i];
+      doc.setDrawColor(207, 214, 226); doc.setLineWidth(0.25); doc.roundedRect(x0, y0, cw, ch, 1.5, 1.5);
+      const bw = cw - 4, bh = ch - capH - 4;
+      try {
+        const im = await toImg(p), s = Math.min(bw / im.w, bh / im.h), iw = im.w * s, ih = im.h * s;
+        doc.addImage(im.src, "JPEG", x0 + 2 + (bw - iw) / 2, y0 + 2 + (bh - ih) / 2, iw, ih, undefined, "FAST");
+      } catch (_) { doc.setTextColor(...MUT); doc.setFontSize(8); doc.text("Image illisible", x0 + cw / 2, y0 + bh / 2, { align: "center" }); }
+      doc.setDrawColor(227, 232, 239); doc.line(x0 + 2, y0 + ch - capH, x0 + cw - 2, y0 + ch - capH);
+      doc.setTextColor(23, 32, 51); doc.setFont("helvetica", "bold"); doc.setFontSize(8.2);
+      doc.text(T((i + 1) + ". " + fullName(r)), x0 + 2.5, y0 + ch - capH + 4.3, { maxWidth: cw - 5 });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...MUT);
+      doc.text(T([p.type || r.pieceType, r.institution, [r.ville, r.province].filter(Boolean).join(", "), r.tel].filter(Boolean).join(" · ")), x0 + 2.5, y0 + ch - capH + 8.4, { maxWidth: cw - 5 });
+    }
+    const ymd = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    doc.save("cartes-paised-est-" + ymd + ".pdf");
+    say("PDF des cartes prêt : " + items.length + " carte" + (items.length > 1 ? "s" : "") + " sur " + pages + " page" + (pages > 1 ? "s" : "") + " A4 (8 cartes par page)" + (items.length < L.length ? ". " + (L.length - items.length) + " fiche(s) sans image trouvée." : "."), "ok");
+  } catch (e) {
+    console.error(e);
+    say(String(e && e.message) === "CHARGEMENT" ? "Impossible de préparer le PDF : vérifiez la connexion internet et réessayez." : "La création du PDF des cartes a échoué. Réessayez.", "err");
+  }
+  btn.disabled = false; btn.innerHTML = old; render();
+}
+$("cartesBtn").addEventListener("click", exportCartes);
+
 // --- Mode sombre (tableau de bord uniquement, mémorisé sur l'appareil) ---
 function applyTheme(t) {
   const dark = t === "dark";
@@ -650,12 +758,14 @@ async function exportPDF() {
 }
 
 $("list").addEventListener("click", async e => {
+  const pv = e.target.closest(".voir");
+  if (pv) { ouvrirPiece(pv.dataset.id, pv.dataset.nom); return; }
   const v = e.target.closest(".ver");
   if (v) { v.disabled = true; try { await update(ref(db, BASE + "/inscriptions/" + v.dataset.id), { verifie: v.dataset.v !== "1" }); } catch (_) { v.textContent = "Échec, réessayez"; v.disabled = false; } return; }
   const b = e.target.closest(".del"); if (!b) return;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Confirmer la suppression définitive"; return; }
   b.disabled = true;
-  try { await remove(ref(db, BASE + "/inscriptions/" + b.dataset.id)); } catch (_) { b.textContent = "Échec, réessayez"; b.disabled = false; }
+  try { await update(ref(db, BASE), { ["inscriptions/" + b.dataset.id]: null, ["pieces/" + b.dataset.id]: null }); } catch (_) { b.textContent = "Échec, réessayez"; b.disabled = false; }
 });
 $("csv").addEventListener("click", () => {
   const cell = v => { v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
