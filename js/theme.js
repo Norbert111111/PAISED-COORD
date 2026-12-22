@@ -1,0 +1,1 @@
+try{"dark"===localStorage.getItem("paised_theme")&&(document.documentElement.dataset.theme="dark")}catch(e){}
